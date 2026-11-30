@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}{{ t('nav.beranda') }} - PinjolGuard{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>{{ t('home.halo', nama=g.user['username']) }}</h1>
+  <p>{{ t('home.sub') }}</p>
+  <a class="cta" href="{{ url_for('analisis') }}">{{ icon('search') }}<span>{{ t('home.cta') }}</span></a>
+  <div class="cta-sub">{{ t('home.cta_sub') }}</div>
+</section>
+
+<section class="card">
+  <h2>{{ t('home.cara') }}</h2>
+  <div class="steps">
+    {% for i in (1, 2, 3) %}
+    <div class="step">
+      <span class="num">{{ i }}</span>
+      <div><strong>{{ t('home.s%d.t' % i) }}</strong><p>{{ t('home.s%d.b' % i) }}</p></div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>{{ t('home.contoh') }}</h2>
+  <div class="pills">
+    <a class="pill warn2" href="{{ url_for('analisis', contoh='ilegal') }}">{{ t('an.ex_ilegal')|capitalize }}</a>
+    <a class="pill" href="{{ url_for('analisis', contoh='legal') }}">{{ t('an.ex_legal')|capitalize }}</a>
+  </div>
+</section>
+
+<section class="links">
+  <a href="{{ url_for('terpercaya') }}">{{ icon('shield') }}<span>{{ t('home.link_tepercaya') }}</span></a>
+  <a href="{{ url_for('mulai') }}">{{ icon('help') }}<span>{{ t('home.link_panduan') }}</span></a>
+  <a href="tel:157">{{ icon('phone') }}<span>{{ t('home.link_ojk') }}</span></a>
+  <a href="https://wa.me/{{ wa_nomor }}?text={{ t('kontak.pesan')|urlencode }}" target="_blank" rel="noopener noreferrer">{{ icon('chat') }}<span>{{ t('nav.kontak') }}</span></a>
+</section>
+{% endblock %}

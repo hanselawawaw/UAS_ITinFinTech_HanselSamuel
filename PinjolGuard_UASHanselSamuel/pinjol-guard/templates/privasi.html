@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ t('pv.judul') }} - PinjolGuard{% endblock %}
+{% block content %}
+<article class="card prose">
+  <h1>{{ t('pv.judul') }}</h1>
+  <p class="muted">{{ t('pv.update', tgl=tanggal) }}</p>
+  <p>{{ t('pv.intro') }}</p>
+
+  <h2>{{ t('pv.1.t') }}</h2>
+  <ul><li>{{ t('pv.1.b1') }}</li><li>{{ t('pv.1.b2') }}</li></ul>
+
+  <h2>{{ t('pv.2.t') }}</h2>
+  <p>{{ t('pv.2.b') }}</p>
+
+  <h2>{{ t('pv.3.t') }}</h2>
+  <p>{{ t('pv.3.b') }}</p>
+
+  <h2>{{ t('pv.4.t') }}</h2>
+  <p>{{ t('pv.4.b') }}</p>
+
+  <h2>{{ t('pv.5.t') }}</h2>
+  <p>{{ t('pv.5.b') }}</p>
+
+  <h2>{{ t('pv.6.t') }}</h2>
+  <p>{{ t('pv.6.b', kontak=(kontak or t('pv.6.kontak'))) }}</p>
+
+  <h2>{{ t('pv.7.t') }}</h2>
+  <p>{{ t('pv.7.b') }}</p>
+
+  <h2>{{ t('pv.8.t') }}</h2>
+  <p>{{ t('pv.8.b') }}</p>
+</article>
+{% endblock %}

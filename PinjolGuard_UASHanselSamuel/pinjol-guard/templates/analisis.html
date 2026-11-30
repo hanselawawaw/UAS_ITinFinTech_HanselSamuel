@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}{{ t('an.judul') }} - PinjolGuard{% endblock %}
+
+{% macro infobtn(id, label='an.info') -%}
+<button type="button" class="info" data-open="{{ id }}">{{ icon('info') }}<span>{{ t(label) }}</span></button>
+{%- endmacro %}
+{% macro dlg(id, judul) -%}
+<dialog id="{{ id }}" aria-labelledby="{{ id }}-t">
+  <div class="dlg">
+    <h2 id="{{ id }}-t">{{ judul }}</h2>
+    {{ caller() }}
+    <div class="row"><button type="button" class="btn" data-close>{{ t('common.tutup') }}</button></div>
+  </div>
+</dialog>
+{%- endmacro %}
+
+{% block content %}
+{% set sat = f.get('satuan', '') %}
+<h1>{{ t('an.judul') }}</h1>
+<p class="muted">{{ t('an.intro') }}</p>
+<div class="pills">
+  <span class="muted">{{ t('an.contoh') }}</span>
+  <a class="pill warn2" href="{{ url_for('analisis', contoh='ilegal') }}">{{ t('an.ex_ilegal') }}</a>
+  <a class="pill" href="{{ url_for('analisis', contoh='legal') }}">{{ t('an.ex_legal') }}</a>
+</div>
+
+{% for e in errors %}<div class="flash error">{{ e }}</div>{% endfor %}
+{% for k, p in peringatan %}<div class="flash warn"><strong>{{ t('w.judul') }}:</strong> {{ t(k, **p) }}</div>{% endfor %}
+
+{% if hasil %}
+<section id="hasil" class="card hasil tingkat-{{ hasil.tingkat|lower }}">
+  <div class="score-head">
+    <div class="score-ring"><div><span>{{ hasil.skor }}</span><small>/100</small></div></div>
+    <div>
+      <span class="badge">{{ t('tingkat.' ~ hasil.tingkat) }}</span>
+      <h2>{{ t('res.skor') }}</h2>
+      {{ infobtn('dlg-hasil', 'an.info_hasil') }}
+    </div>
+  </div>
+  <p><strong>{{ t('res.rek') }}</strong> {{ t('rek.' ~ hasil.tingkat) }}</p>
+
+  {% if hasil.tingkat == 'Tinggi' %}
+  <div class="callout">
+    {{ t('res.lapor') }}
+    <div class="row">
+      <a class="btn sm" href="tel:157">{{ icon('phone') }}{{ t('res.lapor_telp') }}</a>
+      <a class="btn sm ghost" href="https://wa.me/6281157157157" target="_blank" rel="noopener noreferrer">{{ t('res.lapor_wa') }}</a>
+    </div>
+  </div>
+  {% endif %}
+
+  <h3>{{ t('res.alasan') }}</h3>
+  <ul>{% for a in hasil.alasan %}<li>{{ t(a.k, **a.p) }}</li>{% endfor %}</ul>
+  <div class="table-wrap"><table>
+    <tr><th>{{ t('res.komp') }}</th><th>{{ t('res.komp_skor') }}</th></tr>
+    {% for k, v in hasil.komponen.items() %}<tr><td>{{ t('komp.' ~ k) }}</td><td>{{ v }}</td></tr>{% endfor %}
+  </table></div>
+
+  {% if hasil.detail.legalitas %}{% set lg = hasil.detail.legalitas %}
+    <h3>{{ t('res.lg') }}</h3>
+    <p>{{ t('res.lg_status') }} <strong>{{ t('status.' ~ lg.status) }}</strong>
+    {% if lg.cocok and lg.status == 'mirip' %}<br>{{ t('res.lg_cocok', cocok=lg.cocok, pct_k=lg.kemiripan * 100) }}{% endif %}
+    {% if lg.tanggal_data %}<br>{{ t('res.lg_tgl', tgl=lg.tanggal_data) }}{% endif %}
+    {% if lg.demo %}<br><span class="warn">{{ t('res.demo') }}</span>{% endif %}</p>
+    {% if lg.status in ('terdaftar', 'mirip') %}
+    <p class="kontak"><strong>{{ t('res.kontak') }}</strong>
+      {% if lg.website_url %}<a href="{{ lg.website_url }}" target="_blank" rel="noopener noreferrer">{{ lg.website }}</a>{% endif %}
+      {% for no in lg.telepon %}<a href="tel:{{ no|replace(' ', '') }}">{{ no }}</a>{% endfor %}
+      {% if not lg.telepon %}<br><span class="muted">{{ t('res.kontak_kosong') }}</span>{% endif %}
+      {% if lg.nomor_izin %}<br><span class="muted">{{ t('res.izin_no', no=lg.nomor_izin, tgl=lg.tanggal_izin) }}</span>{% endif %}
+    </p>
+    {% endif %}
+  {% endif %}
+
+  {% if hasil.detail.telepon %}{% set tp = hasil.detail.telepon %}
+    <h3>{{ t('res.telp') }}</h3>
+    <p><span class="chip {{ tp.status }}">{{ t('tp.' ~ tp.status) }}</span></p>
+  {% endif %}
+
+  {% if hasil.detail.pesan %}{% set ps = hasil.detail.pesan %}
+    <h3>{{ t('res.pesan') }}</h3>
+    <p>{% if ps.prob is not none %}{{ t('res.pesan_model', label_key=ps.label, n_p=(ps.prob * 100)|round(0)|int) }}{% else %}{{ t('res.pesan_model0', label_key=ps.label) }}{% endif %}
+    {% if ps.istilah_model %}{{ t('res.pesan_istilah', x=ps.istilah_model|join(', ')) }}{% endif %}
+    {% if ps.pemicu_baseline %}{{ t('res.pesan_pemicu', x=ps.pemicu_baseline|join(', ')) }}{% endif %}</p>
+    <p class="muted">{{ t('res.pesan_tersimpan') }}</p>
+  {% endif %}
+
+  {% if hasil.detail.izin %}
+    <h3>{{ t('res.izin') }}</h3>
+    <ul>{% for k, b in hasil.detail.izin.rincian %}<li>{{ t('res.izin_bobot', nama=t('izin.' ~ k), b=b) }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  {% if hasil.detail.biaya %}{% set b = hasil.detail.biaya %}
+    <h3>{{ t('res.biaya') }}</h3>
+    <p class="muted">{% if b.satuan == 'hari' %}{{ t('res.skema_hari', n=b.tenor) }}{% else %}{{ t('res.skema_bulan', n=b.tenor) }}{% endif %}</p>
+    <div class="table-wrap"><table>
+      <tr><td>{{ t('res.b.pokok') }}</td><td>{{ b.pokok|rp }}</td></tr>
+      <tr><td>{{ t('res.b.diterima') }}</td><td>{{ b.dana_diterima|rp }}</td></tr>
+      <tr><td>{{ t('res.b.bunga') }}</td><td>{{ b.bunga|rp }}</td></tr>
+      <tr><td>{{ t('res.b.admin') }}</td><td>{{ b.admin|rp }}</td></tr>
+      {% if b.denda %}<tr><td>{{ t('res.b.denda') }}</td><td>{{ b.denda|rp }}</td></tr>{% endif %}
+      {% if b.cicilan_per_bulan %}<tr><td>{{ t('res.b.cicilan') }}</td><td>{{ b.cicilan_per_bulan|rp }}</td></tr>{% endif %}
+      <tr><td>{{ t('res.b.total') }}</td><td>{{ b.total_bayar|rp }}</td></tr>
+      <tr><td><strong>{{ t('res.b.riil') }}</strong></td><td><strong>{{ t('res.b.riil_v', rp_x=b.biaya_riil, pct_p=b.biaya_riil_pct) }}</strong></td></tr>
+      <tr><td>{{ t('res.b.iklan') }}</td><td>{{ b.biaya_iklan|rp }}</td></tr>
+      <tr><td><strong>{{ t('res.b.selisih') }}</strong></td><td><strong>{{ b.selisih|rp }}</strong></td></tr>
+      <tr><td>{{ t('res.b.flat') }}</td><td>{{ b.flat_tahunan_pct|pct }}</td></tr>
+      <tr><td><strong>{{ t('res.b.ear') }}</strong></td><td><strong>{{ b.ear_pct|pct }}</strong></td></tr>
+    </table></div>
+  {% endif %}
+  <p class="muted">{{ t('res.waktu', s='%.3f'|format(durasi)) }}</p>
+</section>
+{% endif %}
+
+<form method="post" class="stack" id="form-analisis">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+  <section class="card">
+    <div class="sec-head"><span class="num">1</span><h2>{{ t('an.s1.t') }}</h2></div>
+    <label>{{ t('an.s1.l') }}
+      <div class="saran-wrap"><input name="nama" maxlength="100" data-saran value="{{ f.get('nama', '') }}" placeholder="{{ t('an.s1.ph') }}" autocomplete="off"></div>
+    </label>
+    <p class="muted hint">{{ t('an.s1.saran') }}</p>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="num">2</span><h2>{{ t('an.s2.t') }}</h2></div>
+    <label>{{ t('an.s2.l') }} <input name="telepon" type="tel" inputmode="tel" maxlength="25" value="{{ f.get('telepon', '') }}" placeholder="{{ t('an.s2.ph') }}" autocomplete="off"></label>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="num">3</span><h2>{{ t('an.s3.t') }}</h2></div>
+    <label>{{ t('an.s3.l') }} <textarea name="pesan" rows="4" maxlength="1000">{{ f.get('pesan', '') }}</textarea></label>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="num">4</span><h2>{{ t('an.s4.t') }}</h2></div>
+    <div class="checks">
+      {% for kunci, (label, bobot) in IZIN.items() %}
+        <label class="check"><input type="checkbox" name="izin" value="{{ kunci }}" {% if kunci in f.get('izin', []) %}checked{% endif %}>{{ t('izin.' ~ kunci) }}</label>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="num">5</span><h2>{{ t('an.s5.t') }}</h2></div>
+    <p class="muted">{{ t('an.s5.sub') }}</p>
+    <div class="grid">
+      <label>{{ t('an.pokok') }} <input name="pokok" inputmode="numeric" value="{{ f.get('pokok', '') }}" placeholder="3.000.000" autocomplete="off"></label>
+      <div>
+        <div class="tenor-row">
+          <label>{{ t('an.tenor') }} <input id="tenor" name="tenor" inputmode="numeric" value="{{ f.get('tenor', '') }}" placeholder="14" autocomplete="off"></label>
+          <label>{{ t('an.satuan') }}
+            <select id="satuan" name="satuan">
+              <option value="" {% if not sat %}selected{% endif %}>{{ t('an.satuan.pilih') }}</option>
+              <option value="hari" {% if sat == 'hari' %}selected{% endif %}>{{ t('an.satuan.hari') }}</option>
+              <option value="bulan" {% if sat == 'bulan' %}selected{% endif %}>{{ t('an.satuan.bulan') }}</option>
+            </select>
+          </label>
+        </div>
+        <p class="muted hint">{{ t('an.tenor.hint') }}</p>
+        <p id="tenor-hint" class="flash warn" hidden
+           data-hari-panjang="{{ t('w.hari_panjang') }}" data-hari-ke-bulan="{{ t('w.hari_ke_bulan') }}"
+           data-bulan-ke-hari="{{ t('w.bulan_ke_hari') }}" data-bulan-panjang="{{ t('w.bulan_panjang') }}"></p>
+      </div>
+      <label><span id="label-bunga" data-none="{{ t('an.bunga.none') }}" data-hari="{{ t('an.bunga.hari') }}" data-bulan="{{ t('an.bunga.bulan') }}">{{ t('an.bunga.hari') if sat == 'hari' else t('an.bunga.bulan') if sat == 'bulan' else t('an.bunga.none') }}</span>
+        <input name="bunga" inputmode="decimal" value="{{ f.get('bunga', '') }}" placeholder="0,8" autocomplete="off"></label>
+      <label>{{ t('an.admin') }} <input name="admin" inputmode="decimal" value="{{ f.get('admin', '') }}" placeholder="10" autocomplete="off"></label>
+      <label class="only-hari" {% if sat == 'bulan' %}hidden{% endif %}>{{ t('an.denda') }} <input name="denda" inputmode="decimal" value="{{ f.get('denda', '') }}" placeholder="0" autocomplete="off"></label>
+      <label class="only-hari" {% if sat == 'bulan' %}hidden{% endif %}>{{ t('an.hari_telat') }} <input name="hari_telat" inputmode="numeric" value="{{ f.get('hari_telat', '') }}" placeholder="0" autocomplete="off"></label>
+    </div>
+  </section>
+
+  <div class="submit-bar">
+    <button class="btn" type="submit">{{ icon('search') }}{{ t('an.submit') }}</button>
+  </div>
+</form>
+
+{% call dlg('dlg-hasil', t('info.hasil.t')) %}
+  <p>{{ t('info.hasil.b1') }}</p>
+  <p class="muted">{{ t('info.hasil.b2') }}</p>
+{% endcall %}
+{% endblock %}

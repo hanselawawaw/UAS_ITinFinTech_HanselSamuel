@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}{{ t('tr.judul') }} - PinjolGuard{% endblock %}
+{% block content %}
+<h1>{{ t('tr.judul') }}</h1>
+<p class="muted">{{ t('tr.intro') }}</p>
+
+<section class="card">
+  <h2>{{ t('tr.kriteria') }}</h2>
+  <div class="krit">
+    {% for i in range(1, 7) %}
+    <div class="it">{{ icon('check') }}<div><strong>{{ t('tr.k%d.t' % i) }}</strong><span>{{ t('tr.k%d.b' % i) }}</span></div></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>{{ t('tr.daftar') }} <span class="count">{{ t('tr.jumlah', n=baris|length) }}</span></h2>
+  <label>{{ t('tr.cari') }}
+    <div class="saran-wrap"><input id="cari" type="search" data-saran autocomplete="off" placeholder="{{ t('tr.cari_ph') }}"></div>
+  </label>
+  <div>
+    {% for r in baris %}
+    <div class="lender" data-nama="{{ r.kunci_cari }}">
+      <div>
+        <div class="nm">{{ r.aplikasi or r.nama }}</div>
+        <div class="jn">{% if r.aplikasi %}{{ r.nama }} &middot; {% endif %}{{ r.jenis }}</div>
+      </div>
+      <div class="tp">
+        {% if r.website_url %}<a href="{{ r.website_url }}" target="_blank" rel="noopener noreferrer">{{ t('tr.situs') }}</a><br>{% endif %}
+        {% for no in r.telepon %}<a href="tel:{{ no|replace(' ', '') }}">{{ no }}</a><br>{% endfor %}
+        {% if r.nomor_izin %}<span class="muted">{{ t('tr.izin', no=r.nomor_izin) }}</span>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+    <p id="cari-kosong" class="muted" hidden>{{ t('tr.tidak_ada') }}</p>
+  </div>
+  <p class="muted">{{ t('tr.data', tgl=tanggal, sumber=sumber) }}</p>
+  {% if g.user %}<a class="btn" href="{{ url_for('analisis') }}">{{ icon('search') }}{{ t('tr.cek') }}</a>{% endif %}
+</section>
+{% endblock %}

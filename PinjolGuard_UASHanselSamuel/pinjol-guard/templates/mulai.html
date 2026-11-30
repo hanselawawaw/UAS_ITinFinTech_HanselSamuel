@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}{{ t('nav.panduan') }} - PinjolGuard{% endblock %}
+{% block bodyclass %}{% endblock %}
+{% block tabs %}{% endblock %}
+{% block content %}
+{% set seni = ['shield', 'search', 'chat', 'calc', 'lock'] %}
+{% if g.user %}{% set ke_akhir = url_for('mulai_selesai', ke='beranda') %}{% else %}{% set ke_akhir = url_for('mulai_selesai', ke='login') %}{% endif %}
+<section class="card onb-card" aria-label="{{ t('nav.panduan') }}">
+  <div class="onb-top">
+    <a class="skip" href="{{ ke_akhir }}">{{ t('onb.skip') }} &rsaquo;</a>
+  </div>
+
+  <div class="slides">
+    {% for i in range(1, jumlah + 1) %}
+    <div class="slide{% if loop.first %} active{% endif %}">
+      <div class="art">{{ icon(seni[loop.index0]) }}</div>
+      <h2>{{ t('onb.s%d.t' % i) }}</h2>
+      <p>{{ t('onb.s%d.b' % i) }}</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="dots" role="tablist">
+    {% for i in range(1, jumlah + 1) %}<button type="button" class="dot{% if loop.first %} on{% endif %}" aria-label="{{ t('onb.dot', i=i) }}"></button>{% endfor %}
+  </div>
+
+  <div class="onb-nav" id="onb-nav">
+    <button type="button" class="btn ghost" id="onb-back" hidden>{{ t('onb.back') }}</button>
+    <button type="button" class="btn" id="onb-next">{{ t('onb.next') }}</button>
+  </div>
+
+  <div class="onb-final" id="onb-final">
+    {% if g.user %}
+      <a class="btn block" href="{{ url_for('mulai_selesai', ke='beranda') }}">{{ t('onb.ke_beranda') }}</a>
+    {% else %}
+      <a class="btn block" href="{{ url_for('mulai_selesai', ke='register') }}">{{ t('onb.daftar') }}</a>
+      <p class="muted">{{ t('onb.punya_akun') }} <a href="{{ url_for('mulai_selesai', ke='login') }}"><strong>{{ t('nav.masuk') }}</strong></a></p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

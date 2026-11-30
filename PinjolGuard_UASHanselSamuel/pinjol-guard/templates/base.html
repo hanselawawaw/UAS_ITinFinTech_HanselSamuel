@@ -1,0 +1,83 @@
+{% from "_icons.html" import icon %}
+{% set ep = request.endpoint %}
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#03ac0e">
+  <title>{% block title %}PinjolGuard{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body class="{% block bodyclass %}{% if g.user %}has-tabs{% endif %}{% endblock %}">
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="{{ url_for('index') }}">
+      <img class="logo" src="{{ url_for('static', filename='logo.svg') }}" alt="">
+      <span>Pinjol<b>Guard</b></span>
+    </a>
+    {% if g.user %}
+    <nav class="topnav" aria-label="Menu">
+      <a href="{{ url_for('beranda') }}" class="{{ 'on' if ep == 'beranda' }}">{{ t('nav.beranda') }}</a>
+      <a href="{{ url_for('analisis') }}" class="{{ 'on' if ep == 'analisis' }}">{{ t('nav.analisis') }}</a>
+      <a href="{{ url_for('terpercaya') }}" class="{{ 'on' if ep == 'terpercaya' }}">{{ t('nav.tepercaya') }}</a>
+      <a href="{{ url_for('riwayat') }}" class="{{ 'on' if ep == 'riwayat' }}">{{ t('nav.riwayat') }}</a>
+      <a href="{{ url_for('mulai') }}" class="{{ 'on' if ep == 'mulai' }}">{{ t('nav.panduan') }}</a>
+    </nav>
+    {% endif %}
+    <div class="actions">
+      {% if g.user %}
+        <button class="hbtn red" type="button" data-open="dlg-logout">{{ t('nav.keluar') }}</button>
+      {% elif ep not in ('login', 'mulai') %}
+        <a class="hbtn green" href="{{ url_for('login') }}">{{ t('nav.masuk') }}</a>
+      {% endif %}
+      <div class="lang" role="group" aria-label="{{ t('lang.label') }}">
+        <a href="{{ url_for('ganti_bahasa', kode='id', next=next_url) }}" lang="id" class="{{ 'on' if lang == 'id' }}">ID</a>
+        <a href="{{ url_for('ganti_bahasa', kode='en', next=next_url) }}" lang="en" class="{{ 'on' if lang == 'en' }}">EN</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  {% with pesan = get_flashed_messages(with_categories=true) %}
+    {% for kategori, isi in pesan %}<div class="flash {{ kategori }}">{{ isi }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <a class="btn sm wa" href="https://wa.me/{{ wa_nomor }}?text={{ t('kontak.pesan')|urlencode }}" target="_blank" rel="noopener noreferrer">{{ icon('chat') }}{{ t('nav.kontak') }}</a>
+    <p>{{ t('foot.disclaimer') }}</p>
+    <a href="{{ url_for('privasi') }}">{{ t('nav.privasi') }}</a>
+  </div>
+</footer>
+
+{% if g.user %}
+{% block tabs %}
+<nav class="tabs" aria-label="Menu">
+  <a href="{{ url_for('beranda') }}" class="{{ 'on' if ep == 'beranda' }}">{{ icon('home') }}<span>{{ t('nav.beranda') }}</span></a>
+  <a href="{{ url_for('terpercaya') }}" class="{{ 'on' if ep == 'terpercaya' }}">{{ icon('shield') }}<span>{{ t('nav.tepercaya') }}</span></a>
+  <a href="{{ url_for('analisis') }}" class="main {{ 'on' if ep == 'analisis' }}"><span class="ic-wrap">{{ icon('search') }}</span><span>{{ t('nav.analisis') }}</span></a>
+  <a href="{{ url_for('riwayat') }}" class="{{ 'on' if ep == 'riwayat' }}">{{ icon('clock') }}<span>{{ t('nav.riwayat') }}</span></a>
+  <a href="{{ url_for('mulai') }}" class="{{ 'on' if ep == 'mulai' }}">{{ icon('help') }}<span>{{ t('nav.panduan') }}</span></a>
+</nav>
+{% endblock %}
+
+<dialog id="dlg-logout" aria-labelledby="dlg-logout-t">
+  <form method="post" action="{{ url_for('logout') }}" class="dlg">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <h2 id="dlg-logout-t">{{ t('logout.judul') }}</h2>
+    <p class="muted">{{ t('logout.isi') }}</p>
+    <div class="row">
+      <button type="button" class="btn ghost" data-close>{{ t('common.batal') }}</button>
+      <button type="submit" class="btn red">{{ t('logout.ya') }}</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+</body>
+</html>

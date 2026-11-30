@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ t('login.judul') }} - PinjolGuard{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>{{ t('login.judul') }}</h1>
+  <p class="muted">{{ t('login.sub') }}</p>
+  <form method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>{{ t('login.user') }} <input name="username" required maxlength="30" autocomplete="username" autocapitalize="none"></label>
+    <label>{{ t('login.pass') }} <input name="password" type="password" required autocomplete="current-password"></label>
+    <button class="btn block" type="submit">{{ t('login.judul') }}</button>
+  </form>
+  <p class="muted">{{ t('login.belum') }} <a href="{{ url_for('register') }}"><strong>{{ t('nav.daftar') }}</strong></a></p>
+  <p class="muted"><a href="{{ url_for('mulai') }}">{{ t('login.panduan') }}</a> &middot; <a href="{{ url_for('terpercaya') }}">{{ t('login.tepercaya') }}</a></p>
+</div>
+{% endblock %}

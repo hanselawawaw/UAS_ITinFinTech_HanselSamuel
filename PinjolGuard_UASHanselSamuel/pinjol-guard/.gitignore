@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+data/app.db
+data/.secret_key
+.pytest_cache/

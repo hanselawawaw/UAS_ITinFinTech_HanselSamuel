@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ t('his.judul') }} - PinjolGuard{% endblock %}
+{% block content %}
+<h1>{{ t('his.judul') }}</h1>
+<p class="muted">{{ t('his.sub') }}</p>
+{% if baris %}
+<div class="table-wrap">
+<table>
+  <tr><th>{{ t('his.waktu') }}</th><th>{{ t('his.nama') }}</th><th>{{ t('his.skor') }}</th><th>{{ t('his.tingkat') }}</th><th>{{ t('his.ringkasan') }}</th></tr>
+  {% for r in baris %}<tr><td>{{ r['created_at'] }}</td><td>{{ r['nama_pinjol'] or '-' }}</td><td>{{ r['skor'] }}</td><td>{{ t('tingkat.' ~ r['tingkat']) }}</td><td>{{ r['ringkasan'] }}</td></tr>{% endfor %}
+</table>
+</div>
+{% else %}
+<div class="card"><p>{{ t('his.kosong') }}</p><a class="btn" href="{{ url_for('analisis') }}">{{ t('his.mulai') }}</a></div>
+{% endif %}
+{% endblock %}

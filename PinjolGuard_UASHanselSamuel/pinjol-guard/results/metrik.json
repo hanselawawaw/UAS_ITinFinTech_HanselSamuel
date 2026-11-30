@@ -1,0 +1,42 @@
+{
+  "klasifikasi_pesan": {
+    "seed": 42,
+    "n_latih": 240,
+    "n_uji": 144,
+    "baseline": {
+      "precision": 0.5,
+      "recall": 0.6667,
+      "f1": 0.5714,
+      "false_alarm_rate": 0.6667,
+      "tp": 48,
+      "fp": 48,
+      "fn": 24,
+      "tn": 24
+    },
+    "model": {
+      "precision": 0.701,
+      "recall": 0.9444,
+      "f1": 0.8047,
+      "false_alarm_rate": 0.4028,
+      "tp": 68,
+      "fp": 29,
+      "fn": 4,
+      "tn": 43
+    }
+  },
+  "contoh_biaya_sekali_bayar": {
+    "mode": "sekali",
+    "pokok": 3000000,
+    "dana_diterima": 2400000,
+    "bunga": 336000,
+    "admin": 600000,
+    "denda": 0,
+    "total_bayar": 3336000,
+    "biaya_riil": 936000,
+    "biaya_iklan": 336000,
+    "selisih": 600000,
+    "biaya_riil_pct": 39.0,
+    "ear_pct": 535203.58,
+    "flat_tahunan_pct": 292.0
+  }
+}
